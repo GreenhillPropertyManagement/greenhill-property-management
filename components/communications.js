@@ -165,8 +165,7 @@ function loadConvos(targetUser, type) {
 
         if (
           !conversationSid ||
-          seenConvos.has(conversationSid) ||
-          document.getElementById(conversationSid)
+          seenConvos.has(conversationSid)
         ) {
           return;
         }
