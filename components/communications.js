@@ -11,19 +11,30 @@ document.addEventListener("DOMContentLoaded", function () {
       localStorage.removeItem("activeConvo");
     });
 
-  // ---- Communication Button Clicked on Users Profile Page
-  $("[api-button=user-convos]").off("click").on("click", function () {
-    $("[dyn-container='chat-container']").empty(); // empty messages
-    loadConvos(localStorage.pageRefreshParam, "user");
-    localStorage.removeItem("activeConvo");
-  });
+    // ---- Communication Button Clicked on Users Profile Page
+    $(document)
+      .off("click.userConvos")
+      .on("click.userConvos", "[api-button=user-convos]", function () {
+              $("[dyn-container='chat-container']").empty(); // empty messages
+              loadConvos(localStorage.pageRefreshParam, "user");
+              localStorage.removeItem("activeConvo");
+      });
 
-  // ---- Communication Button Clicked on Unit Page (Get Tenant Convos)
-  $("[api-button=tenant-convos]").off("click").on("click", function () {
-    $("[dyn-container='chat-container']").empty(); // empty messages
-    loadConvos(localStorage.activeTenantUserUuid, "user");
-    localStorage.removeItem("activeConvo");
-  });
+    // ---- Communication Button Clicked on Unit Page (Get Tenant Convos)
+    $(document)
+      .off("click.tenantConvos")
+      .on("click.tenantConvos", "[api-button=tenant-convos]", function () {
+              $("[dyn-container='chat-container']").empty(); // empty messages
+
+              const tenantUuid = localStorage.activeTenantUserUuid;
+              if (!tenantUuid || tenantUuid === "undefined" || tenantUuid === "null") {
+                        console.warn("No activeTenantUserUuid set; can't load tenant convos");
+                        return;
+              }
+
+              loadConvos(tenantUuid, "user");
+              localStorage.removeItem("activeConvo");
+      });
 
   // New convo button clicked
   $("[modal=new-convo]").off("click").on("click", function () {
@@ -946,10 +957,6 @@ function deleteConvo() {
     },
     success: function (response) {
       showToast("Success! Conversation Deleted");
-      var page = localStorage.getItem('pageId');
-      if (page == "unit"){
-        $("[api-button=tenant-convos]").click();
-      }
       $("[dyn-container='chat-container']").empty();
       $(".loader").hide();
 
@@ -959,6 +966,8 @@ function deleteConvo() {
         loadConvos(localStorage.userId, "self");
       } else if (localStorage.pageId === "profile") {
         loadConvos(localStorage.pageRefreshParam, "user");
+      } else if (localStorage.pageId === "unit") {
+        loadConvos(localStorage.activeTenantUserUuid, "user");
       }
     },
   });
